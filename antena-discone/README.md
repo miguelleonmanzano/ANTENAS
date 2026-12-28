@@ -11,8 +11,6 @@ Antena de banda ancha hecha con varillas de aluminio y piezas impresas en 3D: un
 | Disco superior | 8 varillas de 33 cm |
 | Cono inferior | 8 varillas de 1 m |
 
-Las piezas impresas tienen 8 huecos para el disco y otros 8 para el cono.
-
 ## Medida con NanoVNA
 
 ![ROE y resistencia entre 300 MHz y 1 GHz](imagenes/medida-nanovna.jpg)
@@ -31,4 +29,13 @@ Barrido de 300 MHz a 1 GHz, con 101 puntos. En amarillo, la ROE (0,5 por divisi�
 
 ## Piezas impresas
 
-Los STL están pendientes de añadir en la carpeta `stl`.
+![Las tres piezas, vistas por arriba y por abajo](imagenes/piezas.png)
+
+| Archivo | Pieza | Detalles |
+|---|---|---|
+| `stl/buje-disco.stl` | Buje del disco superior | 71 mm de diámetro y 27 mm de alto; 8 agujeros horizontales de 4,1 mm |
+| `stl/buje-cono.stl` | Buje del cono y del mástil | 71 mm de diámetro y 27 mm de alto; 8 agujeros de 4,2 mm inclinados unos 31° respecto a la vertical; paso central de 26,3 mm |
+| `stl/tapa.stl` | Tapa superior | 70 mm de diámetro y 6 mm de alto |
+| `stl/discone-todo-junto.stl` | Las tres piezas en una cama | 149 x 149 mm |
+
+Una unidad de cada pieza. Los agujeros son para varilla de 4 mm. Los STL están en milímetros y apoyados en la cama; la tapa va con la cara lisa hacia abajo.
