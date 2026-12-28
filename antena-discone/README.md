@@ -39,3 +39,7 @@ Barrido de 300 MHz a 1 GHz, con 101 puntos. En amarillo, la ROE (0,5 por divisi�
 | `stl/discone-todo-junto.stl` | Las tres piezas en una cama | 149 x 149 mm |
 
 Una unidad de cada pieza. Los agujeros son para varilla de 4 mm. Los STL están en milímetros y apoyados en la cama; la tapa va con la cara lisa hacia abajo.
+
+## Licencia
+
+[CC0 1.0](../LICENSE): uso libre del todo, sin condiciones.
