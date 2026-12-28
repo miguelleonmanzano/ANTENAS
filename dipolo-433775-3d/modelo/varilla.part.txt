@@ -1,0 +1,20 @@
+partdown 3
+part "Varilla de aluminio" {
+  material "6061-T6"
+  color "#c3c8cc"
+  made by saw
+  or bought
+
+  param freq = 433.775 MHz in 430..440 MHz "Frecuencia"
+  param shorten: ratio = 0.932 in 0.88..1 "Factor de acortamiento"
+  param trim = 4 mm in 0..10 mm "Sobrante para recortar"
+  param inset = 8 mm in 7..20 mm "Del centro al inicio de la varilla"
+  param d = 4 mm in 3..5 mm "Diámetro"
+  // Media onda acortada, repartida en dos, más el sobrante
+  let length = 299792458 m/s / freq / 4 * shorten - inset + trim
+  sketch section on xy { rod = circle(d: d) }
+  rod = extrude(section, length)
+  ends = chamfer(edges(rod.start, rod.sides) + edges(rod.end, rod.sides), 0.4 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame tip = place(origin: [0, 0, length], z: [0, 0, 1], x: [1, 0, 0])
+}

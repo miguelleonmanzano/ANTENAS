@@ -1,0 +1,18 @@
+partdown 3
+part "Punta" {
+  material "PETG"
+  color "#e8652e"
+  made by print(walls: 3, infill: 100)
+  or made by print(walls: 3, infill: 100), material "ASA" (density: 1070 kg/m3)
+
+  param d = 11 mm in 9..14 mm "Diámetro exterior"
+  param rod_d = 4 mm in 3..5 mm "Diámetro de la varilla"
+  param gap = 0.25 mm in 0.1..0.5 mm "Holgura para el pegamento"
+  // Capuchón redondeado: quita la punta viva de la varilla
+  sketch half on xz { half = path([0, 0], line([3.6 mm, 0]), line([d / 2, 9 mm]), arc([0, 9 mm + d / 2], center: [0, 9 mm], way: ccw)) }
+  cap = revolve(half, axis: y)
+  // La varilla entra 10 mm y se pega
+  bore = hole(cap.bottom, at: [0, 0], d: rod_d + gap, depth: 10 mm)
+  frame print_bed = place(cap.bottom, at: [0, 0])
+  frame seat = place(origin: [0, 0, 10 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

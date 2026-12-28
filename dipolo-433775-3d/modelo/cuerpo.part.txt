@@ -1,0 +1,77 @@
+partdown 3
+part "Cuerpo" {
+  material "PETG"
+  color "#dfe3e0"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "ASA" (density: 1070 kg/m3)
+
+  param rod_d = 4 mm in 3..5 mm "Diámetro de la varilla"
+  param rod_gap = 0.3 mm in 0.1..0.6 mm "Holgura de la varilla"
+  param pilot_d = 2.5 mm in 2.3..2.7 mm "Agujero guía del tornillo"
+  param reach = 188 mm in 186..192 mm "Distancia varilla a mástil"
+  param mast_d = 50 mm in 40..55 mm "Diámetro del mástil"
+  let v_tilt = 20 deg
+  let v_apex = reach - mast_d / 2 / cos(v_tilt)
+
+  // Contorno visto de lado: buje, brazo y pie en una sola silueta
+  let hub_shape = formula(h, is: polygon([[-6.5 mm, h], [6.5 mm, h], [13 mm, 26 mm], [13 mm, -26 mm], [6.5 mm, -h], [-6.5 mm, -h], [-13 mm, -26 mm], [-13 mm, 26 mm]]))
+  let boom_shape = formula(e, is: polygon([[0, 17 mm], [e, 10 mm], [e, -10 mm], [0, -17 mm]]))
+
+  // Base del cuerpo, impresa tumbada sobre esta cara
+  sketch side_plan on yz(-11.5 mm) {
+    hub = hub_shape(46 mm)
+    boom = boom_shape(136 mm)
+    foot = polygon([[118 mm, 9 mm], [146 mm, 34 mm], [v_apex + 4.2 mm, 34 mm], [v_apex + 4.2 mm, -34 mm], [146 mm, -34 mm], [118 mm, -9 mm]])
+    outline = round(hub + boom + foot, 5 mm)
+  }
+  shell_body = extrude(side_plan, 23 mm)
+  // Rebaje donde asienta la tapa, enrasada con el pie
+  sketch lid_seat_plan on yz(11.5 mm) { area = rect(160 mm, 110 mm, center: [55.3 mm, 0]) }
+  lid_seat = cut(lid_seat_plan, depth: 4 mm)
+  // Bisel exterior contra el pie de elefante
+  bed_edge = chamfer(edges(shell_body.start, shell_body.sides), 1.2 mm)
+
+  // Alojamiento de los dos bornes, con tope hacia fuera
+  sketch terminals_plan on yz(7.5 mm) { pocket = rect(9 mm, 50.4 mm, corner: 1 mm) }
+  terminals_pocket = cut(terminals_plan, depth: 11.7 mm)
+  // Espacio para abrir el coaxial y para las dos ferritas
+  sketch choke_plan on yz(7.5 mm) {
+    bay = rect(84.5 mm, 15.5 mm, center: [35.25 mm, 0], corner: 2 mm)
+    stops = rect(5 mm, 1.6 mm, center: [-5 mm, 6 mm]) + rect(5 mm, 1.6 mm, center: [-5 mm, -6 mm])
+    outline = bay - stops
+  }
+  choke_bay = cut(choke_plan, depth: 15.2 mm)
+  // Canal del RG-58, que baja y sale por debajo formando goteo
+  sketch cable_plan on yz(7.5 mm) {
+    channel = stroke([70 mm, 0], spline([[80 mm, 0], [92 mm, -1.2 mm], [104 mm, -5 mm], [113 mm, -10 mm], [121 mm, -16 mm]]), width: 5.8 mm)
+    teeth = repeat(circle(d: 1.8 mm), at: [[80 mm, 3.1 mm], [80 mm, -3.1 mm], [84 mm, 2.9 mm], [84 mm, -3.3 mm]])
+    outline = channel - teeth
+  }
+  cable_channel = cut(cable_plan, depth: 10.4 mm)
+  // Guías de las varillas, 20 mm de apoyo a cada lado
+  sketch rod_plan on xy { bore = circle(d: rod_d + rod_gap) }
+  rod_bores = cut(rod_plan)
+  // Desagües: junto a la varilla inferior y bajo las ferritas
+  sketch hub_drain_plan on xy(-20 mm) { slit = rect(1.6 mm, 3.4 mm, center: [0, 1.7 mm]) }
+  hub_drain = cut(hub_drain_plan, depth: 40 mm)
+  sketch bay_drain_plan on xy { drain = circle(d: 3 mm, center: [0, 70 mm]) }
+  bay_drain = cut(bay_drain_plan, depth: 30 mm)
+  // Agujeros guía: el tornillo talla su rosca en el plástico
+  sketch pilots_plan on yz(7.5 mm) { pilots = repeat(circle(d: pilot_d), at: [[8.75 mm, 20 mm], [-8.75 mm, 20 mm], [8.75 mm, -20 mm], [-8.75 mm, -20 mm], [40 mm, 11.2 mm], [40 mm, -11.2 mm], [96 mm, 7.5 mm], [128 mm, 1 mm]]) }
+  pilots = cut(pilots_plan, depth: 10 mm)
+  // Boca más ancha, para que la rebaba no levante la tapa
+  sketch mouths_plan on yz(7.5 mm) { mouths = repeat(circle(d: 3.4 mm), at: [[8.75 mm, 20 mm], [-8.75 mm, 20 mm], [8.75 mm, -20 mm], [-8.75 mm, -20 mm], [40 mm, 11.2 mm], [40 mm, -11.2 mm], [96 mm, 7.5 mm], [128 mm, 1 mm]]) }
+  mouths = cut(mouths_plan, depth: 0.8 mm)
+  // Cubeta para el sello de silicona de la varilla superior
+  sketch seal_plan on xy(46 mm) { cup = circle(d: 7.5 mm) }
+  seal_cup = cut(seal_plan, depth: 3 mm)
+  // Cuna en V poco profunda contra el mástil
+  sketch cradle_plan on xy { v = polygon([[0, v_apex], [30 mm, v_apex + 30 mm * tan(v_tilt)], [-30 mm, v_apex + 30 mm * tan(v_tilt)]]) }
+  cradle = cut(cradle_plan)
+  // Ranuras para las dos abrazaderas metálicas
+  sketch band_plan on yz { slots = rect(4 mm, 14 mm, center: [152 mm, 21.5 mm], corner: 1 mm) + rect(4 mm, 14 mm, center: [152 mm, -21.5 mm], corner: 1 mm) }
+  band_slots = cut(band_plan)
+
+  frame print_bed = place(shell_body.start, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

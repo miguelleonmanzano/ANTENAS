@@ -1,0 +1,15 @@
+partdown 3
+part "Tornillo para plástico" {
+  material "304 stainless"
+  color "#b9bdc1"
+  bought
+  designation "Tornillo autorroscante para plástico 3 x 12 mm, cabeza alomada, inox A2"
+  sketch head_plan on xy { disc = circle(d: 5.7 mm) }
+  head = extrude(head_plan, 1.65 mm)
+  dome = fillet(edges(head.end), 1.2 mm)
+  sketch shank_plan on xy { shank = circle(d: 3 mm) }
+  shank = extrude(shank_plan, 12 mm, down: true)
+  sketch hex_plan on head.end { hex = ngon(6, across: 2 mm) }
+  hex = cut(hex_plan, depth: 1 mm)
+  frame under = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

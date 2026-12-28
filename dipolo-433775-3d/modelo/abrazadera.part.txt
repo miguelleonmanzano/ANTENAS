@@ -1,0 +1,20 @@
+partdown 3
+part "Abrazadera sinfín" {
+  material "304 stainless"
+  color "#b9bdc1"
+  bought
+  designation "Abrazadera sinfín inox W4, banda de 12 mm, para 50 a 70 mm"
+  // La banda rodea el mástil y pasa por la ranura del pie
+  sketch band_plan on xy {
+    outer = path([-12.5 mm, -36.6 mm], line([12.5 mm, -36.6 mm]), line([23.8083 mm, -10.1969 mm]), arc([-23.8083 mm, -10.1969 mm], through: [0, 25.9 mm]))
+    inner = path([-11.7 mm, -35.7 mm], line([11.7 mm, -35.7 mm]), line([22.9697 mm, -10.1195 mm]), arc([-22.9697 mm, -10.1195 mm], through: [0, 25.1 mm]))
+    outline = outer - inner
+  }
+  band = extrude(band_plan, 12 mm, both: true)
+  // Caja y tornillo de apriete, detrás del mástil
+  sketch box_plan on yz { box = rect(9 mm, 14 mm, center: [30 mm, 0], corner: 2 mm) }
+  box = extrude(box_plan, 16 mm, both: true)
+  sketch screw_plan on yz { screw = circle(d: 7 mm, center: [31 mm, 0]) }
+  screw = extrude(screw_plan, 30 mm, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

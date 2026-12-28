@@ -1,0 +1,17 @@
+partdown 3
+part "Borne de latón" {
+  material "360 brass"
+  color "#c9a24a"
+  bought
+  designation "Borne de latón de clema de 6 mm², agujero de 4,2 mm"
+  // rough: las clemas varían; mide la tuya antes de imprimir
+  sketch section on xy { block = rect(7 mm, 7.5 mm, corner: 1.5 mm) }
+  block = extrude(section, 18 mm)
+  bore = hole(block.top, at: [0, 0], d: 4.2 mm)
+  // Los dos tornillos aprietan la varilla; el cable va soldado al latón
+  sketch screw_plan on yz(3 mm) { screws = circle(d: 4 mm, center: [0, 4.5 mm]) + circle(d: 4 mm, center: [0, 13.5 mm]) }
+  screws = extrude(screw_plan, 2.5 mm)
+  sketch slot_plan on yz(5.5 mm) { slots = rect(3.2 mm, 0.8 mm, center: [0, 4.5 mm], turn: 25 deg) + rect(3.2 mm, 0.8 mm, center: [0, 13.5 mm], turn: -40 deg) }
+  screw_slots = cut(slot_plan, depth: 0.9 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

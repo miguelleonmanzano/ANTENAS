@@ -1,0 +1,12 @@
+partdown 3
+part "Mástil (el tuyo)" {
+  material "6061-T6"
+  color "#9aa3a8"
+  bought
+  designation "Tu mástil de 50 mm"
+  param d = 50 mm in 40..55 mm "Diámetro del mástil"
+  // Tramo corto, solo para ver el montaje
+  sketch section on xy { tube = circle(d: d) - circle(d: d - 4 mm) }
+  tube = extrude(section, 300 mm, both: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

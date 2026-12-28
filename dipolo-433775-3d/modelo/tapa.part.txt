@@ -1,0 +1,36 @@
+partdown 3
+part "Tapa" {
+  material "PETG"
+  color "#e8652e"
+  made by print(walls: 4, infill: 40)
+  or made by print(walls: 4, infill: 40), material "ASA" (density: 1070 kg/m3)
+
+  param t = 4 mm in 3..5 mm "Grosor de la tapa"
+
+  // Contorno visto de lado: buje, brazo y pie en una sola silueta
+  let hub_shape = formula(h, is: polygon([[-6.5 mm, h], [6.5 mm, h], [13 mm, 26 mm], [13 mm, -26 mm], [6.5 mm, -h], [-6.5 mm, -h], [-13 mm, -26 mm], [-13 mm, 26 mm]]))
+  let boom_shape = formula(e, is: polygon([[0, 17 mm], [e, 10 mm], [e, -10 mm], [0, -17 mm]]))
+
+  // Misma silueta que el cuerpo, hasta el pie
+  sketch side_plan on yz(7.5 mm) {
+    hub = hub_shape(46 mm)
+    boom = boom_shape(150 mm)
+    whole = round(hub + boom, 5 mm)
+    outline = whole & rect(160 mm, 110 mm, center: [55 mm, 0])
+  }
+  plate = extrude(side_plan, t)
+  // Bisel que suaviza el borde visible
+  soft_edge = chamfer(edges(plate.end, plate.sides), 1.2 mm)
+  // Agujeros pasantes para los ocho tornillos
+  sketch screws_plan on yz(11.5 mm) { holes = repeat(circle(d: 3.4 mm), at: [[8.75 mm, 20 mm], [-8.75 mm, 20 mm], [8.75 mm, -20 mm], [-8.75 mm, -20 mm], [40 mm, 11.2 mm], [40 mm, -11.2 mm], [96 mm, 7.5 mm], [128 mm, 1 mm]]) }
+  screw_holes = cut(screws_plan)
+  // Frecuencia y potencia máxima grabadas
+  sketch label_plan on plate.end {
+    label = text("433,775 MHz", height: 6 mm, font: bold, at: [63 mm, 1.2 mm], align: center)
+    limit = text("MÁX. 10 W", height: 5 mm, font: bold, at: [63 mm, -8 mm], align: center)
+  }
+  label = cut(label_plan, depth: 0.6 mm)
+
+  frame print_bed = place(plate.start, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
