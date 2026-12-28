@@ -42,4 +42,4 @@ Una unidad de cada pieza. Los agujeros son para varilla de 4 mm. Los STL están 
 
 ## Licencia
 
-[CC0 1.0](../LICENSE): uso libre del todo, sin condiciones.
+[CC0 1.0](../../LICENSE): uso libre del todo, sin condiciones.
